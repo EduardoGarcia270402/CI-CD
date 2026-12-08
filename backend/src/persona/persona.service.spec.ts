@@ -5,6 +5,7 @@ import { CreatePersonaDto } from './dto/create-persona.dto.js';
 import { UpdatePersonaDto } from './dto/update-persona.dto.js';
 import { Persona } from './entities/persona.entity.js';
 import { PersonaService } from './persona.service.js';
+import type { FindManyOptions, FindOptionsWhere } from 'typeorm';
 
 const personaId = '550e8400-e29b-41d4-a716-446655440000';
 
@@ -19,17 +20,21 @@ const createDto: CreatePersonaDto = {
 const samplePersona: Persona = {
   id_persona: personaId,
   ...createDto,
+  telefono: createDto.telefono ?? null,
   estado: true,
   fecha_creacion: new Date('2026-11-30T10:00:00.000Z'),
 };
 
 function createRepositoryMock() {
   return {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
-    findOneBy: jest.fn(),
-    delete: jest.fn(),
+    create: jest.fn<(dto: CreatePersonaDto) => Persona>(),
+    
+    save: jest.fn<(persona: Persona) => Promise<Persona>>(),
+    find: jest.fn<(options: FindManyOptions<Persona>) => Promise<Persona[]>>(),
+    findOneBy: jest.fn<
+      (where: FindOptionsWhere<Persona>) => Promise<Persona | null>
+    >(),
+    delete: jest.fn<(criteria: string) => Promise<{ affected?: number }>>(),
   };
 }
 

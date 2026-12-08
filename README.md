@@ -4,7 +4,7 @@ Proyecto académico para modelar una biblioteca, exponer un CRUD REST de persona
 
 ## Requisitos
 
-- Node.js 24 o compatible y pnpm.
+- Node.js 24 para el backend y pnpm para el frontend.
 - Docker Desktop con el motor Linux iniciado.
 
 ## Iniciar PostgreSQL
@@ -31,8 +31,8 @@ Desde otra terminal:
 
 ```powershell
 cd backend
-pnpm.cmd install
-pnpm.cmd run start:dev
+npm ci
+npm run start:dev
 ```
 
 La API queda en `http://localhost:3000`. Las rutas disponibles son `POST`, `GET`, `PATCH` y `DELETE` en `/persona`.
@@ -51,13 +51,18 @@ Abre `http://localhost:5173`. El frontend consume la API de `http://localhost:30
 
 ## Pruebas unitarias
 
-Las pruebas de `PersonaService` usan un repositorio simulado; no requieren iniciar Docker, PostgreSQL ni NestJS.
+Las pruebas unitarias de `PersonaService` usan un repositorio simulado; no requieren iniciar Docker, PostgreSQL ni NestJS. Las pruebas de integración usan una base PostgreSQL de pruebas separada en el puerto 5435.
 
 ```powershell
 cd backend
-pnpm.cmd test -- src/persona/persona.service.spec.ts
-pnpm.cmd run test:cov -- src/persona/persona.service.spec.ts
+npm run test:unit
+npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts
+npm run test:integration
+npm run lint
+npm run build
 ```
+
+Para las pruebas de integración, configura `DB_TEST_PASSWORD` en el `.env` local y crea/inicia el contenedor `biblioteca-postgres-test` de la base exclusiva `biblioteca_test_db`. En GitHub, configura el mismo valor como secreto Actions `DB_TEST_PASSWORD`. El pipeline CI corre lint, pruebas unitarias, build, publica `backend/coverage/` como artefacto y luego ejecuta las pruebas de integración con PostgreSQL.
 
 El reporte HTML de cobertura se genera en `backend/coverage/lcov-report/index.html`; `coverage/` está excluido de Git.
 
