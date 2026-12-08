@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { personaApi } from './api';
+import RoleManagement from './RoleManagement';
 import type { CreatePersonaInput, Persona } from './types';
 
 type IconName =
   | 'overview'
   | 'people'
+  | 'roles'
   | 'catalog'
   | 'loans'
   | 'search'
@@ -20,6 +22,7 @@ type IconName =
 const iconPaths: Record<IconName, ReactNode> = {
   overview: <><rect x="3.5" y="3.5" width="7" height="7" rx="1" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><rect x="3.5" y="13.5" width="7" height="7" rx="1" /><rect x="13.5" y="13.5" width="7" height="7" rx="1" /></>,
   people: <><path d="M16 20v-1.5a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4V20" /><circle cx="10" cy="7" r="3.5" /><path d="M20 20v-1.5a4 4 0 0 0-3-3.87M16.5 3.7a3.5 3.5 0 0 1 0 6.6" /></>,
+  roles: <><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z" /><path d="m9 12 2 2 4-4" /></>,
   catalog: <><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5.5a1 1 0 0 1 1-1Z" /><path d="M8 4.5v15M11.5 8h5M11.5 12h5" /></>,
   loans: <><path d="M4 7.5h12a3 3 0 0 1 3 3V19" /><path d="m15.5 4 4 3.5-4 3.5M20 16H8a3 3 0 0 1-3-3V5" /><path d="m8.5 20-4-3.5 4-3.5" /></>,
   search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></>,
@@ -117,6 +120,7 @@ function PersonDrawer({
 }
 
 function App() {
+  const [activeView, setActiveView] = useState<'people' | 'roles'>('people');
   const [people, setPeople] = useState<Persona[]>([]);
   const [connection, setConnection] = useState<'loading' | 'online' | 'offline'>('loading');
   const [loading, setLoading] = useState(true);
@@ -198,7 +202,8 @@ function App() {
         <div className="nav-label">ESPACIO DE TRABAJO</div>
         <nav className="side-nav" aria-label="Navegación principal">
           <button className="nav-item"><Icon name="overview" /><span>Resumen</span><span className="nav-soon">·</span></button>
-          <button className="nav-item nav-item-active"><Icon name="people" /><span>Personas</span><span className="nav-active-mark" /></button>
+          <button className={`nav-item ${activeView === 'people' ? 'nav-item-active' : ''}`} onClick={() => setActiveView('people')}><Icon name="people" /><span>Personas</span>{activeView === 'people' && <span className="nav-active-mark" />}</button>
+          <button className={`nav-item ${activeView === 'roles' ? 'nav-item-active' : ''}`} onClick={() => setActiveView('roles')}><Icon name="roles" /><span>Roles</span>{activeView === 'roles' && <span className="nav-active-mark" />}</button>
           <button className="nav-item nav-item-disabled" disabled title="Disponible en el siguiente incremento"><Icon name="catalog" /><span>Catálogo</span><span className="nav-soon">PRONTO</span></button>
           <button className="nav-item nav-item-disabled" disabled title="Disponible en el siguiente incremento"><Icon name="loans" /><span>Préstamos</span><span className="nav-soon">PRONTO</span></button>
         </nav>
@@ -210,8 +215,9 @@ function App() {
       </aside>
 
       <main className="main-content">
-        <header className="topbar"><div className="breadcrumbs"><span>GESTIÓN</span><span className="crumb-slash">/</span><strong>PERSONAS</strong></div><div className="user-chip"><span className="user-avatar">BG</span><span>Equipo bibliotecario</span><span className="user-caret">⌄</span></div></header>
+        <header className="topbar"><div className="breadcrumbs"><span>GESTIÓN</span><span className="crumb-slash">/</span><strong>{activeView === 'people' ? 'PERSONAS' : 'ROLES'}</strong></div><div className="user-chip"><span className="user-avatar">BG</span><span>Equipo bibliotecario</span><span className="user-caret">⌄</span></div></header>
         <div className="page-wrap">
+          {activeView === 'roles' ? <RoleManagement /> : <>
           <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> DIRECTORIO</div><h1>Personas</h1><p>Lectores y equipo de la biblioteca, en un solo lugar.</p></div><button className="button button-primary add-button" onClick={() => setDrawer({ kind: 'create' })}><Icon name="plus" size={17} />Nueva persona</button></section>
 
           {connection === 'offline' && <div className="connection-banner"><span className="banner-mark">!</span><div><strong>No se puede conectar con la API</strong><p>Inicia el backend en <code>localhost:3000</code> y vuelve a intentar.</p></div><button className="button button-quiet" onClick={() => void loadPeople()}><Icon name="retry" size={16} /> Reintentar</button></div>}
@@ -235,6 +241,7 @@ function App() {
           </section>
 
           <footer className="page-footer"><span>UN SISTEMA PARA CUIDAR LO QUE COMPARTIMOS</span><span>PERSONAS <b>01</b> / 04</span></footer>
+          </>}
         </div>
       </main>
 

@@ -1,7 +1,10 @@
 import type {
   CreatePersonaInput,
+  CreateRolInput,
   Persona,
+  Rol,
   UpdatePersonaInput,
+  UpdateRolInput,
 } from './types';
 
 const API_BASE = (
@@ -50,4 +53,13 @@ export const personaApi = {
     }),
   remove: (id: string) =>
     request<void>(`/persona/${id}`, { method: 'DELETE' }),
+};
+
+export const rolApi = {
+  list: () => request<Rol[]>('/rol'),
+  create: (input: CreateRolInput) =>
+    request<Rol>('/rol', { method: 'POST', body: JSON.stringify(input) }),
+  update: (id: string, input: UpdateRolInput) =>
+    request<Rol>(`/rol/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
+  remove: (id: string) => request<void>(`/rol/${id}`, { method: 'DELETE' }),
 };

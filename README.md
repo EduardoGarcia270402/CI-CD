@@ -1,6 +1,6 @@
 # Sistema Bibliotecario
 
-Proyecto académico para modelar una biblioteca, exponer un CRUD REST de personas y mantener una interfaz de gestión conectada a PostgreSQL.
+Proyecto académico para modelar una biblioteca, exponer CRUD REST de personas y roles, y mantener una interfaz de gestión conectada a PostgreSQL.
 
 ## Requisitos
 
@@ -35,7 +35,7 @@ npm ci
 npm run start:dev
 ```
 
-La API queda en `http://localhost:3000`. Las rutas disponibles son `POST`, `GET`, `PATCH` y `DELETE` en `/persona`.
+La API queda en `http://localhost:3000`. Los CRUD están disponibles en `/persona` y `/rol` con `POST`, `GET`, `GET /:id`, `PATCH /:id` y `DELETE /:id`.
 
 ## Iniciar el frontend
 
@@ -47,22 +47,22 @@ pnpm.cmd install
 pnpm.cmd dev
 ```
 
-Abre `http://localhost:5173`. El frontend consume la API de `http://localhost:3000` y ofrece búsqueda, filtros y operaciones CRUD de personas.
+Abre `http://localhost:5173`. El frontend consume la API de `http://localhost:3000` y ofrece operaciones CRUD de personas y roles.
 
 ## Pruebas unitarias
 
-Las pruebas unitarias de `PersonaService` usan un repositorio simulado; no requieren iniciar Docker, PostgreSQL ni NestJS. Las pruebas de integración usan una base PostgreSQL de pruebas separada en el puerto 5435.
+Las pruebas unitarias de `PersonaService` y `RolService` usan repositorios simulados; no requieren iniciar Docker, PostgreSQL ni NestJS. Las pruebas de integración usan una base PostgreSQL separada en el puerto 5435.
 
 ```powershell
 cd backend
 npm run test:unit
-npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts
+npm run test:unit -- --coverage
 npm run test:integration
 npm run lint
 npm run build
 ```
 
-Para las pruebas de integración, configura `DB_TEST_PASSWORD` en el `.env` local y crea/inicia el contenedor `biblioteca-postgres-test` de la base exclusiva `biblioteca_test_db`. En GitHub, configura el mismo valor como secreto Actions `DB_TEST_PASSWORD`. El pipeline CI corre lint, pruebas unitarias, build, publica `backend/coverage/` como artefacto y luego ejecuta las pruebas de integración con PostgreSQL.
+Para las pruebas de integración, configura `DB_TEST_PASSWORD` en el `.env` local y crea/inicia el contenedor `biblioteca-postgres-test` de la base exclusiva `biblioteca_test_db`. El workflow de CI crea su propia base temporal de pruebas. Ejecuta lint, pruebas unitarias de Persona y Rol, build, publica `backend/coverage/` como artefacto y luego ejecuta ambas suites de integración con PostgreSQL.
 
 El reporte HTML de cobertura se genera en `backend/coverage/lcov-report/index.html`; `coverage/` está excluido de Git.
 

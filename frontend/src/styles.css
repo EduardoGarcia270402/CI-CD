@@ -177,9 +177,20 @@ tr:hover .row-actions, .row-actions:focus-within { opacity: 1; }
 .person-form { display: grid; align-content: start; gap: 16px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 .person-form label { display: grid; gap: 7px; color: #59655a; font-size: 10px; font-weight: 600; }
-.person-form input { width: 100%; height: 40px; padding: 0 11px; border: 1px solid #dfddd3; border-radius: 4px; outline: none; color: #33443b; background: #fffefa; font-size: 11px; font-weight: 400; }
-.person-form input:focus { border-color: #789687; box-shadow: 0 0 0 3px #7896871c; }
-.person-form input::placeholder { color: #b2b2a8; }
+.person-form input, .person-form textarea { width: 100%; padding: 0 11px; border: 1px solid #dfddd3; border-radius: 4px; outline: none; color: #33443b; background: #fffefa; font: 400 11px 'Segoe UI', Arial, sans-serif; }
+.person-form input { height: 40px; }
+.person-form textarea { padding-top: 10px; resize: vertical; line-height: 1.5; }
+.person-form input:focus, .person-form textarea:focus { border-color: #789687; box-shadow: 0 0 0 3px #7896871c; }
+.person-form input::placeholder, .person-form textarea::placeholder { color: #b2b2a8; }
+.person-form .role-state-control { display: flex; align-items: center; gap: 9px; }
+.role-state-control input { width: 15px; height: 15px; padding: 0; accent-color: #294b42; }
+.role-table { min-width: 560px; }
+.role-name { color: #314239; font-size: 11px; font-weight: 600; }
+.role-empty-description { color: #999b90; font-size: 10px; font-style: italic; }
+.role-actions { opacity: 1; }
+.role-action-button { min-height: 29px; padding: 0 9px; font-size: 9px; }
+.role-delete-button:hover { border-color: #f0d9ce; color: #ad6044; background: #fbf0eb; }
+.role-stats { margin-top: 3px; }
 .optional-label { margin-left: 5px; color: #a1a197; font-size: 9px; font-weight: 400; }
 .drawer-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 11px; padding-top: 17px; border-top: 1px solid #e8e4da; }
 .toast { position: fixed; right: 25px; bottom: 24px; z-index: 8; display: flex; align-items: center; gap: 9px; max-width: min(420px, calc(100vw - 32px)); padding: 12px 15px; border: 1px solid #d7e3d5; border-radius: 5px; color: #365544; background: #f5f8f1; box-shadow: 0 8px 22px #203b3617; font-size: 11px; animation: fade-in .18s ease-out; }

@@ -1,6 +1,6 @@
 # Frontend Biblioteca
 
-Interfaz React y Vite para administrar personas en el Sistema Bibliotecario.
+Interfaz React y Vite para administrar personas y roles en el Sistema Bibliotecario.
 
 ```powershell
 pnpm.cmd install
