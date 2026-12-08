@@ -8,7 +8,7 @@ import { PersonaService } from './persona.service.js';
 import { Persona } from './entities/persona.entity.js';
 import { CreatePersonaDto } from './dto/create-persona.dto.js';
 
-// Carga DB_TEST_PASSWORD del .env del repositorio en local. En Actions se inyecta como secret.
+// Carga DB_TEST_PASSWORD del .env del repositorio en local; Actions lo define en el workflow.
 config({
   path: resolve(process.cwd(), '..', '.env'),
   override: false,

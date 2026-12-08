@@ -55,7 +55,8 @@ jobs:
       run:
         working-directory: backend
     env:
-      DB_TEST_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+      # Credencial exclusiva para la base desechable de pruebas de CI.
+      DB_TEST_PASSWORD: '1234'
       DB_TEST_HOST: 127.0.0.1
       DB_TEST_PORT: 5435
 
@@ -64,7 +65,7 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_USER: biblioteca_test
-          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_PASSWORD: '1234'
           POSTGRES_DB: biblioteca_test_db
         ports:
           - 5435:5432
