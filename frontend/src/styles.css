@@ -167,7 +167,7 @@ tr:hover .row-actions, .row-actions:focus-within { opacity: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
 .drawer-scrim { position: fixed; inset: 0; z-index: 5; display: flex; justify-content: flex-end; background: #17282166; animation: fade-in .16s ease-out; }
-.drawer { display: flex; flex-direction: column; width: min(490px, 100%); height: 100%; padding: 25px 30px 27px; background: #fbfaf6; box-shadow: -12px 0 38px #1f302a24; animation: slide-in .2s ease-out; }
+.drawer { display: flex; flex-direction: column; width: min(490px, 100%); max-width: 100%; height: 100%; margin: 0 0 0 auto; padding: 25px 30px 27px; border: 0; color: inherit; background: #fbfaf6; box-shadow: -12px 0 38px #1f302a24; animation: slide-in .2s ease-out; }
 .drawer-topline { display: flex; align-items: center; justify-content: space-between; padding-bottom: 19px; border-bottom: 1px solid #e7e3d9; color: #a3694f; font: 9px var(--mono); letter-spacing: 1.1px; }
 .drawer-heading { padding: 25px 0 20px; }
 .drawer-kicker { color: #828b80; font-size: 9px; }
@@ -189,7 +189,7 @@ tr:hover .row-actions, .row-actions:focus-within { opacity: 1; }
 .role-empty-description { color: #999b90; font-size: 10px; font-style: italic; }
 .role-actions { opacity: 1; }
 .role-action-button { min-height: 29px; padding: 0 9px; font-size: 9px; }
-.role-delete-button:hover { border-color: #f0d9ce; color: #ad6044; background: #fbf0eb; }
+.role-delete-button:hover { border-color: #f0d9ce; color: #7f3e2f; background: #fbf0eb; }
 .role-stats { margin-top: 3px; }
 .optional-label { margin-left: 5px; color: #a1a197; font-size: 9px; font-weight: 400; }
 .drawer-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 11px; padding-top: 17px; border-top: 1px solid #e8e4da; }

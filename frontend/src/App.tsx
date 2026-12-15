@@ -55,6 +55,7 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 
 type DrawerState = { kind: 'create' } | { kind: 'edit'; persona: Persona } | null;
 type Filter = 'all' | 'active' | 'inactive';
+type ConnectionState = 'loading' | 'online' | 'offline';
 
 function initials(persona: Persona) {
   return `${persona.nombres.trim().charAt(0)}${persona.apellidos.trim().charAt(0)}`.toUpperCase();
@@ -119,10 +120,112 @@ function PersonDrawer({
   );
 }
 
+type PersonWorkspaceProps = {
+  people: Persona[];
+  visiblePeople: Persona[];
+  connection: ConnectionState;
+  loading: boolean;
+  activeCount: number;
+  inactiveCount: number;
+  search: string;
+  filter: Filter;
+  onSearch: (value: string) => void;
+  onFilter: (value: Filter) => void;
+  onCreate: () => void;
+  onRetry: () => void;
+  onEdit: (persona: Persona) => void;
+  onDelete: (persona: Persona) => void;
+};
+
+function PersonWorkspace({
+  people,
+  visiblePeople,
+  connection,
+  loading,
+  activeCount,
+  inactiveCount,
+  search,
+  filter,
+  onSearch,
+  onFilter,
+  onCreate,
+  onRetry,
+  onEdit,
+  onDelete,
+}: PersonWorkspaceProps) {
+  return (
+    <>
+      <section className="page-heading">
+        <div><div className="eyebrow"><span className="eyebrow-line" /> DIRECTORIO</div><h1>Personas</h1><p>Lectores y equipo de la biblioteca, en un solo lugar.</p></div>
+        <button className="button button-primary add-button" onClick={onCreate}><Icon name="plus" size={17} />Nueva persona</button>
+      </section>
+
+      {connection === 'offline' && <div className="connection-banner"><span className="banner-mark">!</span><div><strong>No se puede conectar con la API</strong><p>Inicia el backend en <code>localhost:3000</code> y vuelve a intentar.</p></div><button className="button button-quiet" onClick={onRetry}><Icon name="retry" size={16} /> Reintentar</button></div>}
+
+      <section className="stats-grid" aria-label="Resumen de personas">
+        <article className="stat-card stat-card-featured"><div className="stat-label">PERSONAS REGISTRADAS <span className="stat-icon"><Icon name="people" size={17} /></span></div><div className="stat-number">{formatCount(people.length, loading)}</div><div className="stat-foot">En el directorio de la biblioteca</div><span className="stat-ornament">01</span></article>
+        <article className="stat-card"><div className="stat-label">ACTIVAS <span className="stat-icon stat-icon-green"><Icon name="check" size={16} /></span></div><div className="stat-number">{formatCount(activeCount, loading)}</div><div className="stat-foot"><span className="tiny-dot active-dot" /> Con acceso vigente</div></article>
+        <article className="stat-card"><div className="stat-label">INACTIVAS <span className="stat-icon stat-icon-muted"><Icon name="people" size={16} /></span></div><div className="stat-number">{formatCount(inactiveCount, loading)}</div><div className="stat-foot"><span className="tiny-dot inactive-dot" /> Sin acceso vigente</div></article>
+      </section>
+
+      <section className="directory-panel">
+        <div className="panel-heading"><div><span className="panel-kicker">REGISTROS</span><h2>Directorio de personas <span className="record-count">{people.length}</span></h2></div><span className="panel-updated"><span className={`status-dot status-${connection}`} />{connection === 'online' ? 'Sincronizado con PostgreSQL' : 'Esperando conexión'}</span></div>
+        <div className="toolbar"><label className="search-box"><Icon name="search" size={18} /><input aria-label="Buscar personas" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Buscar por nombre, identificación o correo" /><kbd>⌘ K</kbd></label><div className="filter-group" aria-label="Filtrar por estado"><button className={filter === 'all' ? 'filter-active' : ''} onClick={() => onFilter('all')}>Todas <span>{people.length}</span></button><button className={filter === 'active' ? 'filter-active' : ''} onClick={() => onFilter('active')}>Activas</button><button className={filter === 'inactive' ? 'filter-active' : ''} onClick={() => onFilter('inactive')}>Inactivas</button></div></div>
+        <div className="table-scroll"><table><thead><tr><th>PERSONA</th><th>IDENTIFICACIÓN</th><th>CONTACTO</th><th>ESTADO</th><th><span className="sr-only">ACCIONES</span></th></tr></thead><tbody>
+          {loading ? <tr><td colSpan={5}><div className="table-loading"><span className="loading-pulse" />Cargando directorio…</div></td></tr> : visiblePeople.map((persona, index) => <PersonRow key={persona.id_persona} persona={persona} index={index} onEdit={onEdit} onDelete={onDelete} />)}
+          {!loading && visiblePeople.length === 0 && <EmptyPeopleState total={people.length} onCreate={onCreate} />}
+        </tbody></table></div>
+        <div className="panel-footer"><span>Mostrando <strong>{visiblePeople.length}</strong> de <strong>{people.length}</strong> registros</span><span>Los datos se guardan en PostgreSQL <span className="footer-separator">·</span> API Persona</span></div>
+      </section>
+
+      <footer className="page-footer"><span>UN SISTEMA PARA CUIDAR LO QUE COMPARTIMOS</span><span>PERSONAS <b>01</b> / 04</span></footer>
+    </>
+  );
+}
+
+function formatCount(count: number, loading: boolean) {
+  if (loading) return '—';
+  return count.toString().padStart(2, '0');
+}
+
+function PersonRow({
+  persona,
+  index,
+  onEdit,
+  onDelete,
+}: {
+  persona: Persona;
+  index: number;
+  onEdit: (persona: Persona) => void;
+  onDelete: (persona: Persona) => void;
+}) {
+  const date = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium' }).format(new Date(persona.fecha_creacion));
+  const stateClass = persona.estado ? 'state-active' : 'state-inactive';
+  const stateLabel = persona.estado ? 'Activa' : 'Inactiva';
+  return (
+    <tr>
+      <td><div className="person-cell"><span className={`person-avatar avatar-tone-${index % 4}`}>{initials(persona)}</span><span><strong>{persona.nombres} {persona.apellidos}</strong><small>Registrada el {date}</small></span></div></td>
+      <td><span className="id-code">{persona.identificacion}</span></td>
+      <td><span className="contact-email">{persona.correo}</span><small className="contact-phone">{persona.telefono || 'Sin teléfono'}</small></td>
+      <td><span className={`state-pill ${stateClass}`}><span />{stateLabel}</span></td>
+      <td><div className="row-actions"><button className="icon-button" aria-label={`Editar a ${persona.nombres}`} onClick={() => onEdit(persona)}><Icon name="edit" size={16} /></button><button className="icon-button icon-danger" aria-label={`Eliminar a ${persona.nombres}`} onClick={() => onDelete(persona)}><Icon name="trash" size={16} /></button></div></td>
+    </tr>
+  );
+}
+
+function EmptyPeopleState({ total, onCreate }: { total: number; onCreate: () => void }) {
+  const isEmpty = total === 0;
+  const title = isEmpty ? 'El directorio está por comenzar' : 'No encontramos coincidencias';
+  const description = isEmpty ? 'Agrega la primera persona para poner en marcha este espacio.' : 'Prueba con otro nombre, correo o identificación.';
+  return (
+    <tr><td colSpan={5}><div className="empty-state"><span className="empty-icon"><Icon name="people" size={23} /></span><strong>{title}</strong><p>{description}</p>{isEmpty && <button className="text-link" onClick={onCreate}>Crear primer registro <Icon name="arrow" size={15} /></button>}</div></td></tr>
+  );
+}
+
 function App() {
   const [activeView, setActiveView] = useState<'people' | 'roles'>('people');
   const [people, setPeople] = useState<Persona[]>([]);
-  const [connection, setConnection] = useState<'loading' | 'online' | 'offline'>('loading');
+  const [connection, setConnection] = useState<ConnectionState>('loading');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
@@ -217,31 +320,22 @@ function App() {
       <main className="main-content">
         <header className="topbar"><div className="breadcrumbs"><span>GESTIÓN</span><span className="crumb-slash">/</span><strong>{activeView === 'people' ? 'PERSONAS' : 'ROLES'}</strong></div><div className="user-chip"><span className="user-avatar">BG</span><span>Equipo bibliotecario</span><span className="user-caret">⌄</span></div></header>
         <div className="page-wrap">
-          {activeView === 'roles' ? <RoleManagement /> : <>
-          <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> DIRECTORIO</div><h1>Personas</h1><p>Lectores y equipo de la biblioteca, en un solo lugar.</p></div><button className="button button-primary add-button" onClick={() => setDrawer({ kind: 'create' })}><Icon name="plus" size={17} />Nueva persona</button></section>
-
-          {connection === 'offline' && <div className="connection-banner"><span className="banner-mark">!</span><div><strong>No se puede conectar con la API</strong><p>Inicia el backend en <code>localhost:3000</code> y vuelve a intentar.</p></div><button className="button button-quiet" onClick={() => void loadPeople()}><Icon name="retry" size={16} /> Reintentar</button></div>}
-
-          <section className="stats-grid" aria-label="Resumen de personas">
-            <article className="stat-card stat-card-featured"><div className="stat-label">PERSONAS REGISTRADAS <span className="stat-icon"><Icon name="people" size={17} /></span></div><div className="stat-number">{loading ? '—' : people.length.toString().padStart(2, '0')}</div><div className="stat-foot">En el directorio de la biblioteca</div><span className="stat-ornament">01</span></article>
-            <article className="stat-card"><div className="stat-label">ACTIVAS <span className="stat-icon stat-icon-green"><Icon name="check" size={16} /></span></div><div className="stat-number">{loading ? '—' : activeCount.toString().padStart(2, '0')}</div><div className="stat-foot"><span className="tiny-dot active-dot" /> Con acceso vigente</div></article>
-            <article className="stat-card"><div className="stat-label">INACTIVAS <span className="stat-icon stat-icon-muted"><Icon name="people" size={16} /></span></div><div className="stat-number">{loading ? '—' : inactiveCount.toString().padStart(2, '0')}</div><div className="stat-foot"><span className="tiny-dot inactive-dot" /> Sin acceso vigente</div></article>
-          </section>
-
-          <section className="directory-panel">
-            <div className="panel-heading"><div><span className="panel-kicker">REGISTROS</span><h2>Directorio de personas <span className="record-count">{people.length}</span></h2></div><span className="panel-updated"><span className={`status-dot status-${connection}`} />{connection === 'online' ? 'Sincronizado con PostgreSQL' : 'Esperando conexión'}</span></div>
-            <div className="toolbar"><label className="search-box"><Icon name="search" size={18} /><input aria-label="Buscar personas" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, identificación o correo" /><kbd>⌘ K</kbd></label><div className="filter-group" aria-label="Filtrar por estado"><button className={filter === 'all' ? 'filter-active' : ''} onClick={() => setFilter('all')}>Todas <span>{people.length}</span></button><button className={filter === 'active' ? 'filter-active' : ''} onClick={() => setFilter('active')}>Activas</button><button className={filter === 'inactive' ? 'filter-active' : ''} onClick={() => setFilter('inactive')}>Inactivas</button></div></div>
-            <div className="table-scroll"><table><thead><tr><th>PERSONA</th><th>IDENTIFICACIÓN</th><th>CONTACTO</th><th>ESTADO</th><th><span className="sr-only">ACCIONES</span></th></tr></thead><tbody>
-              {loading ? <tr><td colSpan={5}><div className="table-loading"><span className="loading-pulse" />Cargando directorio…</div></td></tr> : visiblePeople.map((persona, index) => (
-                <tr key={persona.id_persona}><td><div className="person-cell"><span className={`person-avatar avatar-tone-${index % 4}`}>{initials(persona)}</span><span><strong>{persona.nombres} {persona.apellidos}</strong><small>Registrada el {new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium' }).format(new Date(persona.fecha_creacion))}</small></span></div></td><td><span className="id-code">{persona.identificacion}</span></td><td><span className="contact-email">{persona.correo}</span><small className="contact-phone">{persona.telefono || 'Sin teléfono'}</small></td><td><span className={`state-pill ${persona.estado ? 'state-active' : 'state-inactive'}`}><span />{persona.estado ? 'Activa' : 'Inactiva'}</span></td><td><div className="row-actions"><button className="icon-button" aria-label={`Editar a ${persona.nombres}`} onClick={() => setDrawer({ kind: 'edit', persona })}><Icon name="edit" size={16} /></button><button className="icon-button icon-danger" aria-label={`Eliminar a ${persona.nombres}`} onClick={() => void deletePersona(persona)}><Icon name="trash" size={16} /></button></div></td></tr>
-              ))}
-              {!loading && visiblePeople.length === 0 && <tr><td colSpan={5}><div className="empty-state"><span className="empty-icon"><Icon name="people" size={23} /></span><strong>{people.length === 0 ? 'El directorio está por comenzar' : 'No encontramos coincidencias'}</strong><p>{people.length === 0 ? 'Agrega la primera persona para poner en marcha este espacio.' : 'Prueba con otro nombre, correo o identificación.'}</p>{people.length === 0 && <button className="text-link" onClick={() => setDrawer({ kind: 'create' })}>Crear primer registro <Icon name="arrow" size={15} /></button>}</div></td></tr>}
-            </tbody></table></div>
-            <div className="panel-footer"><span>Mostrando <strong>{visiblePeople.length}</strong> de <strong>{people.length}</strong> registros</span><span>Los datos se guardan en PostgreSQL <span className="footer-separator">·</span> API Persona</span></div>
-          </section>
-
-          <footer className="page-footer"><span>UN SISTEMA PARA CUIDAR LO QUE COMPARTIMOS</span><span>PERSONAS <b>01</b> / 04</span></footer>
-          </>}
+          {activeView === 'roles' ? <RoleManagement /> : <PersonWorkspace
+            people={people}
+            visiblePeople={visiblePeople}
+            connection={connection}
+            loading={loading}
+            activeCount={activeCount}
+            inactiveCount={inactiveCount}
+            search={search}
+            filter={filter}
+            onSearch={setSearch}
+            onFilter={setFilter}
+            onCreate={() => setDrawer({ kind: 'create' })}
+            onRetry={() => void loadPeople()}
+            onEdit={(persona) => setDrawer({ kind: 'edit', persona })}
+            onDelete={(persona) => void deletePersona(persona)}
+          />}
         </div>
       </main>
 

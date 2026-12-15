@@ -5,22 +5,24 @@ import type { CreateRolInput, Rol } from './types';
 
 type DrawerState = { kind: 'create' } | { kind: 'edit'; rol: Rol } | null;
 type Filter = 'all' | 'active' | 'inactive';
+type RoleDrawerProps = Readonly<{
+  state: Exclude<DrawerState, null>;
+  saving: boolean;
+  onClose: () => void;
+  onSubmit: (input: CreateRolInput, estado?: boolean) => Promise<void>;
+}>;
 
 function RoleDrawer({
   state,
   saving,
   onClose,
   onSubmit,
-}: {
-  state: Exclude<DrawerState, null>;
-  saving: boolean;
-  onClose: () => void;
-  onSubmit: (input: CreateRolInput, estado?: boolean) => Promise<void>;
-}) {
+}: RoleDrawerProps) {
   const rol = state.kind === 'edit' ? state.rol : undefined;
   const [nombre, setNombre] = useState(rol?.nombre ?? '');
   const [descripcion, setDescripcion] = useState(rol?.descripcion ?? '');
   const [estado, setEstado] = useState(rol?.estado ?? true);
+  const submitLabel = getRoleSubmitLabel(saving, Boolean(rol));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,12 +35,11 @@ function RoleDrawer({
   return (
     <div
       className="drawer-scrim"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
-      <section className="drawer" role="dialog" aria-modal="true" aria-labelledby="role-drawer-title">
+      <dialog open className="drawer" aria-labelledby="role-drawer-title">
         <div className="drawer-topline">
           <span>{rol ? 'ACTUALIZAR PERFIL' : 'NUEVO PERFIL'}</span>
-          <button className="icon-button" onClick={onClose} aria-label="Cerrar formulario">×</button>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Cerrar formulario">×</button>
         </div>
         <div className="drawer-heading">
           <span className="drawer-kicker">ADMINISTRACIÓN DE ACCESOS</span>
@@ -74,19 +75,25 @@ function RoleDrawer({
                 checked={estado}
                 onChange={(event) => setEstado(event.target.checked)}
               />
-              Rol activo
+              <span>Rol activo</span>
             </label>
           )}
           <div className="drawer-actions">
             <button type="button" className="button button-quiet" onClick={onClose}>Cancelar</button>
-            <button className="button button-primary" disabled={saving}>
-              {saving ? 'Guardando…' : rol ? 'Guardar cambios' : 'Crear rol'}
+            <button type="submit" className="button button-primary" disabled={saving}>
+              {submitLabel}
             </button>
           </div>
         </form>
-      </section>
+      </dialog>
     </div>
   );
+}
+
+function getRoleSubmitLabel(saving: boolean, editing: boolean) {
+  if (saving) return 'Guardando…';
+  if (editing) return 'Guardar cambios';
+  return 'Crear rol';
 }
 
 export default function RoleManagement() {
@@ -168,7 +175,7 @@ export default function RoleManagement() {
           <h1>Roles</h1>
           <p>Perfiles que organizan los permisos del equipo.</p>
         </div>
-        <button className="button button-primary add-button" onClick={() => setDrawer({ kind: 'create' })}>+ Nuevo rol</button>
+          <button type="button" className="button button-primary add-button" onClick={() => setDrawer({ kind: 'create' })}>+ Nuevo rol</button>
       </section>
 
       <section className="stats-grid role-stats" aria-label="Resumen de roles">
@@ -197,9 +204,9 @@ export default function RoleManagement() {
         <div className="toolbar">
           <label className="search-box"><input aria-label="Buscar roles" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre o descripción" /></label>
           <div className="filter-group" aria-label="Filtrar por estado">
-            <button className={filter === 'all' ? 'filter-active' : ''} onClick={() => setFilter('all')}>Todos <span>{roles.length}</span></button>
-            <button className={filter === 'active' ? 'filter-active' : ''} onClick={() => setFilter('active')}>Activos</button>
-            <button className={filter === 'inactive' ? 'filter-active' : ''} onClick={() => setFilter('inactive')}>Inactivos</button>
+            <button type="button" className={filter === 'all' ? 'filter-active' : ''} onClick={() => setFilter('all')}>Todos <span>{roles.length}</span></button>
+            <button type="button" className={filter === 'active' ? 'filter-active' : ''} onClick={() => setFilter('active')}>Activos</button>
+            <button type="button" className={filter === 'inactive' ? 'filter-active' : ''} onClick={() => setFilter('inactive')}>Inactivos</button>
           </div>
         </div>
         <div className="table-scroll">
@@ -211,7 +218,7 @@ export default function RoleManagement() {
                   <td><strong className="role-name">{rol.nombre}</strong></td>
                   <td>{rol.descripcion || <span className="role-empty-description">Sin descripción</span>}</td>
                   <td><span className={`state-pill ${rol.estado ? 'state-active' : 'state-inactive'}`}><span />{rol.estado ? 'Activo' : 'Inactivo'}</span></td>
-                  <td><div className="row-actions role-actions"><button className="button button-quiet role-action-button" onClick={() => setDrawer({ kind: 'edit', rol })}>Editar</button><button className="button button-quiet role-action-button role-delete-button" onClick={() => void deleteRol(rol)}>Eliminar</button></div></td>
+                  <td><div className="row-actions role-actions"><button type="button" className="button button-quiet role-action-button" onClick={() => setDrawer({ kind: 'edit', rol })}>Editar</button><button type="button" className="button button-quiet role-action-button role-delete-button" onClick={() => void deleteRol(rol)}>Eliminar</button></div></td>
                 </tr>
               ))}
               {!loading && visibleRoles.length === 0 && <tr><td colSpan={4}><div className="empty-state"><strong>{roles.length ? 'No encontramos coincidencias' : 'Aún no hay roles'}</strong><p>{roles.length ? 'Prueba con otro nombre o descripción.' : 'Crea el primer perfil para organizar el acceso al sistema.'}</p></div></td></tr>}
@@ -223,7 +230,7 @@ export default function RoleManagement() {
 
       <footer className="page-footer"><span>ADMINISTRACIÓN DEL SISTEMA BIBLIOTECARIO</span><span>ROLES <b>02</b> / 04</span></footer>
       {drawer && <RoleDrawer key={drawer.kind === 'edit' ? drawer.rol.id_rol : 'new-role'} state={drawer} saving={saving} onClose={() => setDrawer(null)} onSubmit={saveRol} />}
-      {notice && <div className="toast" role="status">{notice}</div>}
+      {notice && <output className="toast"><span className="sr-only">Estado:</span>{notice}</output>}
     </>
   );
 }

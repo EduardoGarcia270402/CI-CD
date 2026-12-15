@@ -136,9 +136,8 @@ export class AuthService {
   async login(dto: LoginDto) {
     const usuario = await this.usuarios.findOneBy({ username: dto.username });
     if (
-      !usuario ||
-      !usuario.estado ||
-      !usuario.correo_verificado ||
+      !usuario?.estado ||
+      !usuario?.correo_verificado ||
       !(await compare(dto.password, usuario.password_hash))
     ) {
       throw new UnauthorizedException('Credenciales inválidas o cuenta no verificada');
@@ -161,7 +160,7 @@ export class AuthService {
     return { access_token, token_type: 'Bearer', expires_in: 1800 };
   }
 
-  async listarUsuarios() {
+  listarUsuarios() {
     // No devolver nunca password_hash ni códigos de verificación.
     return this.db.query(`SELECT u.id_usuario, u.username, u.correo_verificado,
       p.nombres, p.apellidos
