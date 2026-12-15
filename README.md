@@ -35,7 +35,9 @@ npm ci
 npm run start:dev
 ```
 
-La API queda en `http://localhost:3000`. Los CRUD están disponibles en `/persona` y `/rol` con `POST`, `GET`, `GET /:id`, `PATCH /:id` y `DELETE /:id`.
+La API queda en `http://localhost:3000`. Los CRUD están disponibles en `/persona` y `/rol` con `POST`, `GET`, `GET /:id`, `PATCH /:id` y `DELETE /:id`; requieren JWT con rol `ADMINISTRADOR`.
+
+La identidad está bajo `/auth`: `POST /registro`, `POST /verificar`, `POST /reenviar`, `POST /login`, `GET /perfil` y `GET /admin/usuarios`. El código de verificación se recibe localmente en Mailpit (`http://localhost:8025`). El `.env` requiere `JWT_SECRET`, `OTP_PEPPER` y los datos SMTP; no publiques el `.env`.
 
 ## Iniciar el frontend
 
@@ -47,7 +49,7 @@ pnpm.cmd install
 pnpm.cmd dev
 ```
 
-Abre `http://localhost:5173`. El frontend consume la API de `http://localhost:3000` y ofrece operaciones CRUD de personas y roles.
+Abre `http://localhost:5173`. El frontend ofrece operaciones CRUD de personas y roles; para usarlas, las peticiones deben incluir un JWT de una cuenta con rol `ADMINISTRADOR`.
 
 ## Pruebas unitarias
 
@@ -58,11 +60,14 @@ cd backend
 npm run test:unit
 npm run test:unit -- --coverage
 npm run test:integration
+npm run test:e2e:lab04
 npm run lint
 npm run build
 ```
 
-Para las pruebas de integración, configura `DB_TEST_PASSWORD` en el `.env` local y crea/inicia el contenedor `biblioteca-postgres-test` de la base exclusiva `biblioteca_test_db`. El workflow de CI crea su propia base temporal de pruebas. Ejecuta lint, pruebas unitarias de Persona y Rol, build, publica `backend/coverage/` como artefacto y luego ejecuta ambas suites de integración con PostgreSQL.
+Para Lab04, `powershell.exe -ExecutionPolicy Bypass -File .\lab04-kit\preparar-db.ps1` aplica la migración y prepara PostgreSQL y Mailpit; `powershell.exe -ExecutionPolicy Bypass -File .\lab04-kit\probar.ps1` ejecuta OTP, integración HTTP y build contra la base exclusiva `biblioteca_test`. El workflow de CI tiene jobs separados para Persona/Rol y para registro, JWT y autorización.
+
+Para las pruebas de Persona y Rol, configura `DB_TEST_PASSWORD` en el `.env` local y usa el contenedor `biblioteca-postgres-test` en el puerto 5435. CI crea bases temporales para sus pruebas. El reporte HTML de cobertura incluye los servicios de Persona y Rol.
 
 El reporte HTML de cobertura se genera en `backend/coverage/lcov-report/index.html`; `coverage/` está excluido de Git.
 
