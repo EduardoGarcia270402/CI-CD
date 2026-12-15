@@ -20,3 +20,19 @@ export interface CreatePersonaInput {
 export interface UpdatePersonaInput extends Partial<CreatePersonaInput> {
   estado?: boolean;
 }
+
+export interface Rol {
+  id_rol: string;
+  nombre: string;
+  descripcion: string | null;
+  estado: boolean;
+}
+
+export interface CreateRolInput {
+  nombre: string;
+  descripcion?: string;
+}
+
+export interface UpdateRolInput extends Partial<CreateRolInput> {
+  estado?: boolean;
+}
