@@ -1,0 +1,18 @@
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+
+export class UpdateRolDto {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  nombre?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  descripcion?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  estado?: boolean;
+}
