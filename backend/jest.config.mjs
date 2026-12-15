@@ -19,7 +19,7 @@ export default {
       },
     ],
   },
-  collectCoverageFrom: ['src/persona/persona.service.ts'],
+  collectCoverageFrom: ['src/persona/persona.service.ts', 'src/rol/rol.service.ts'],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
 };

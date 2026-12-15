@@ -4,6 +4,9 @@
 node_modules/
 dist/
 coverage/
+lab04-kit/*
+!lab04-kit/promover-admin.ps1
+*.lab04.bak
 backend/.tsbuildinfo
 *.tsbuildinfo
 .vite/
